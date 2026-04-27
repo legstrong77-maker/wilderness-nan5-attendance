@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>荒野南五團 · 集會出席系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --moss:#3a5a40;
+    --moss-deep:#283f2a;
+    --leaf:#588157;
+    --sprout:#a3b18a;
+    --sand:#f4f1de;
+    --bark:#6b4f3a;
+    --sky:#cfe1e8;
+    --ink:#1f2a24;
+    --paper:#fbfaf4;
+    --warn:#c44536;
+    --ok:#4f772d;
+    --shadow:0 10px 30px rgba(40,63,42,.12);
+    --shadow-sm:0 4px 12px rgba(40,63,42,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.65}
+  a{color:var(--moss)}
+  button{font-family:inherit;cursor:pointer}
+
+  /* Hero */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    padding:80px 24px 100px;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(163,177,138,.45), transparent 50%),
+      radial-gradient(ellipse at 100% 30%, rgba(88,129,87,.35), transparent 55%),
+      linear-gradient(160deg, #eef3e6 0%, #f7f3e1 60%, #f4eed7 100%);
+    border-bottom:1px solid rgba(0,0,0,.04);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;inset:0;
+    background-image:
+      radial-gradient(circle at 12% 80%, rgba(58,90,64,.08) 0 2px, transparent 3px),
+      radial-gradient(circle at 88% 20%, rgba(58,90,64,.06) 0 2px, transparent 3px),
+      radial-gradient(circle at 65% 75%, rgba(58,90,64,.06) 0 1.5px, transparent 2px);
+    background-size:200px 200px,260px 260px,180px 180px;
+    pointer-events:none;
+  }
+  .leaf-deco{position:absolute;font-size:120px;opacity:.08;pointer-events:none;user-select:none}
+  .leaf-deco.l1{top:30px;right:8%;transform:rotate(15deg)}
+  .leaf-deco.l2{bottom:-30px;left:5%;transform:rotate(-25deg);font-size:160px}
+  .leaf-deco.l3{top:50%;left:45%;font-size:90px;transform:rotate(45deg);opacity:.05}
+  .hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:2}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 14px;border-radius:999px;
+    background:rgba(58,90,64,.1);color:var(--moss-deep);
+    font-size:13px;font-weight:500;letter-spacing:.5px;
+  }
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 4px rgba(88,129,87,.2);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(88,129,87,.2)}50%{box-shadow:0 0 0 8px rgba(88,129,87,0)}}
+  h1.title{
+    font-size:clamp(36px,6vw,64px);
+    font-weight:900;
+    line-height:1.15;
+    margin:18px 0 12px;
+    letter-spacing:-.5px;
+    color:var(--moss-deep);
+  }
+  h1.title .accent{
+    font-family:"Caveat",cursive;
+    color:var(--leaf);
+    font-weight:700;
+    margin-left:6px;
+  }
+  .subtitle{font-size:18px;color:#445;max-width:620px;margin-bottom:32px}
+  .quick-stats{display:flex;gap:32px;flex-wrap:wrap;margin-top:24px}
+  .stat{display:flex;flex-direction:column;gap:2px}
+  .stat .num{font-size:32px;font-weight:900;color:var(--moss-deep);line-height:1}
+  .stat .lbl{font-size:13px;color:#667;letter-spacing:.5px}
+
+  /* Tabs */
+  nav.tabs{
+    position:sticky;top:0;z-index:50;
+    background:rgba(251,250,244,.9);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(40,63,42,.08);
+  }
+  .tabs-inner{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+  .tabs-inner::-webkit-scrollbar{display:none}
+  .tab{
+    flex-shrink:0;
+    border:none;background:transparent;
+    padding:18px 18px;
+    font-size:15px;font-weight:500;color:#667;
+    border-bottom:3px solid transparent;
+    transition:all .2s;
+    display:flex;align-items:center;gap:8px;
+  }
+  .tab:hover{color:var(--moss-deep)}
+  .tab.active{color:var(--moss-deep);border-bottom-color:var(--leaf);font-weight:700}
+  .tab-icon{font-size:18px}
+
+  /* Sections */
+  main{max-width:1100px;margin:0 auto;padding:48px 24px 100px}
+  section{display:none;animation:fadein .4s ease}
+  section.active{display:block}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+  .section-head h2{font-size:28px;margin:0;color:var(--moss-deep);letter-spacing:-.3px}
+  .section-head p{margin:4px 0 0;color:#667;font-size:14px}
+
+  /* Cards */
+  .card{
+    background:#fff;border-radius:18px;padding:28px;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(40,63,42,.05);
+  }
+  .card+.card{margin-top:20px}
+
+  /* Calendar */
+  .cal-wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+  @media (max-width:840px){.cal-wrap{grid-template-columns:1fr}}
+  .calendar{
+    background:#fff;border-radius:18px;padding:24px;box-shadow:var(--shadow);
+  }
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .cal-head h3{margin:0;font-size:20px;color:var(--moss-deep)}
+  .cal-nav{display:flex;gap:6px}
+  .cal-nav button{
+    width:36px;height:36px;border-radius:50%;
+    border:1px solid rgba(40,63,42,.12);background:#fff;
+    color:var(--moss-deep);font-size:16px;
+    transition:.2s;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .cal-nav button:hover{background:var(--moss);color:#fff;border-color:var(--moss)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-grid .dow{text-align:center;font-size:12px;color:#889;padding:8px 0;font-weight:500}
+  .cal-grid .day{
+    aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    border-radius:10px;font-size:14px;color:#445;
+    position:relative;cursor:default;transition:.15s;
+  }
+  .cal-grid .day.muted{color:#bbb}
+  .cal-grid .day.today{background:var(--sprout);color:#fff;font-weight:700}
+  .cal-grid .day.event{
+    background:linear-gradient(135deg,var(--leaf),var(--moss));
+    color:#fff;font-weight:700;cursor:pointer;
+    box-shadow:0 4px 12px rgba(88,129,87,.4);
+  }
+  .cal-grid .day.event:hover{transform:translateY(-2px)}
+  .cal-grid .day.event::after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#fff}
+  .upcoming{background:#fff;border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+  .upcoming h3{margin:0 0 16px;font-size:18px;color:var(--moss-deep)}
+  .event-item{
+    display:flex;gap:14px;padding:14px;
+    border-radius:12px;background:linear-gradient(180deg,#f7f3e1,#fbfaf4);
+    border-left:4px solid var(--leaf);
+    margin-bottom:10px;
+  }
+  .event-date{
+    flex-shrink:0;width:54px;text-align:center;
+    background:#fff;border-radius:10px;padding:6px 0;
+    box-shadow:var(--shadow-sm);
+  }
+  .event-date .m{font-size:11px;color:var(--leaf);font-weight:700;letter-spacing:1px}
+  .event-date .d{font-size:22px;font-weight:900;color:var(--moss-deep);line-height:1}
+  .event-info{flex:1;min-width:0}
+  .event-info .t{font-weight:700;color:var(--moss-deep);margin-bottom:2px}
+  .event-info .s{font-size:13px;color:#667}
+  .empty-hint{color:#889;font-size:14px;text-align:center;padding:24px}
+
+  /* Flow */
+  .flow-month-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .flow-month-tabs button{
+    padding:8px 16px;border-radius:999px;border:1px solid rgba(40,63,42,.12);
+    background:#fff;font-size:14px;color:#445;transition:.2s;
+  }
+  .flow-month-tabs button:hover{border-color:var(--moss)}
+  .flow-month-tabs button.active{background:var(--moss);color:#fff;border-color:var(--moss)}
+  .flow-content{background:#fff;border-radius:18px;padding:32px;box-shadow:var(--shadow)}
+  .flow-title{font-size:24px;font-weight:900;color:var(--moss-deep);margin:0 0 8px}
+  .flow-meta{color:#778;font-size:14px;margin-bottom:24px;display:flex;gap:16px;flex-wrap:wrap}
+  .flow-meta span{display:inline-flex;align-items:center;gap:4px}
+  .flow-body{white-space:pre-wrap;font-size:15px;line-height:1.9;color:#334}
+  .flow-pdf{margin-top:24px;padding:16px;background:linear-gradient(135deg,#fef6e0,#fae9c8);border-radius:12px;display:flex;align-items:center;gap:12px}
+  .flow-pdf .pdf-icon{font-size:28px}
+  .flow-pdf a{color:var(--moss-deep);font-weight:700;text-decoration:none}
+  .flow-pdf a:hover{text-decoration:underline}
+
+  /* Notes */
+  .notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .note-card{
+    background:linear-gradient(180deg,#fff,#fbf7e8);
+    border-radius:16px;padding:22px;
+    border-top:4px solid var(--leaf);
+    box-shadow:var(--shadow-sm);
+    transition:.2s;
+  }
+  .note-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .note-card .note-icon{font-size:28px;margin-bottom:10px}
+  .note-card h4{margin:0 0 8px;color:var(--moss-deep);font-size:17px}
+  .note-card p{margin:0;color:#445;font-size:14px;line-height:1.7}
+
+  /* Attendance */
+  .att-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+  @media (max-width:640px){.att-grid{grid-template-columns:1fr}}
+  .field label{display:block;font-size:13px;color:#556;font-weight:500;margin-bottom:6px;letter-spacing:.3px}
+  .field select,.field input,.field textarea{
+    width:100%;padding:13px 14px;font-size:15px;
+    border:1.5px solid rgba(40,63,42,.15);border-radius:12px;
+    background:#fff;font-family:inherit;color:var(--ink);
+    transition:.15s;outline:none;
+  }
+  .field select:focus,.field input:focus,.field textarea:focus{border-color:var(--leaf);box-shadow:0 0 0 4px rgba(88,129,87,.15)}
+  .name-search{position:relative}
+  .name-search input{padding-right:40px}
+  .name-search::after{content:"🔍";position:absolute;right:14px;top:38px;opacity:.5;pointer-events:none}
+  .status-toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .status-btn{
+    padding:18px;border-radius:14px;border:2px solid rgba(40,63,42,.12);
+    background:#fff;font-size:16px;font-weight:700;
+    transition:.18s;display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .status-btn .emo{font-size:28px}
+  .status-btn:hover{border-color:var(--leaf)}
+  .status-btn.attend.selected{background:linear-gradient(135deg,#a3b18a,#588157);color:#fff;border-color:var(--leaf);box-shadow:0 8px 20px rgba(88,129,87,.3)}
+  .status-btn.absent.selected{background:linear-gradient(135deg,#e8a87c,#c44536);color:#fff;border-color:var(--warn);box-shadow:0 8px 20px rgba(196,69,54,.25)}
+  .submit-btn{
+    width:100%;padding:16px;margin-top:18px;
+    background:linear-gradient(135deg,var(--moss),var(--moss-deep));
+    color:#fff;border:none;border-radius:14px;
+    font-size:17px;font-weight:700;letter-spacing:1px;
+    transition:.2s;
+    box-shadow:0 8px 20px rgba(40,63,42,.25);
+  }
+  .submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 28px rgba(40,63,42,.35)}
+  .submit-btn:disabled{opacity:.6;cursor:not-allowed}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
+    padding:14px 22px;background:var(--moss-deep);color:#fff;border-radius:12px;
+    font-size:14px;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.25);
+    transition:transform .35s cubic-bezier(.2,.9,.3,1.4);z-index:200;
+    max-width:90vw;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.error{background:var(--warn)}
+
+  /* Admin */
+  .admin-lock{text-align:center;padding:48px 24px}
+  .admin-lock .lock-icon{font-size:60px;margin-bottom:12px}
+  .admin-lock input{max-width:280px;margin:16px auto;display:block}
+  .admin-panel{display:none}
+  .admin-panel.unlocked{display:block}
+  .admin-form .att-grid{grid-template-columns:1fr 1fr 1fr}
+  @media (max-width:740px){.admin-form .att-grid{grid-template-columns:1fr}}
+  textarea{min-height:120px;resize:vertical;line-height:1.7}
+  .schedule-list{margin-top:24px}
+  .sched-item{
+    background:#fff;border-radius:12px;padding:16px;margin-bottom:10px;
+    box-shadow:var(--shadow-sm);display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  .sched-item .si-info{flex:1;min-width:0}
+  .sched-item .si-month{font-weight:700;color:var(--moss-deep)}
+  .sched-item .si-title{font-size:14px;color:#556;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sched-item button{padding:6px 12px;border-radius:8px;border:1px solid var(--warn);background:#fff;color:var(--warn);font-size:13px}
+  .config-warn{
+    margin:16px 0;padding:14px 18px;border-radius:12px;
+    background:#fff5e6;border-left:4px solid #e0a64a;
+    color:#7a5520;font-size:14px;
+  }
+  .config-warn code{background:rgba(0,0,0,.06);padding:2px 6px;border-radius:4px;font-size:13px}
+
+  footer{text-align:center;padding:32px 16px;color:#889;font-size:13px;border-top:1px solid rgba(40,63,42,.06)}
+  footer .heart{color:var(--leaf)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="leaf-deco l1">🌿</div>
+  <div class="leaf-deco l2">🍃</div>
+  <div class="leaf-deco l3">🌱</div>
+  <div class="hero-inner">
+    <span class="badge">荒野南五團</span>
+    <h1 class="title">南五團 集會出席系統<span class="accent">together</span></h1>
+    <p class="subtitle">每個月的集會，請夥伴在此填寫出席狀況。資料會自動同步到團務 Google Sheet，方便幹部彙整。</p>
+    <div class="quick-stats">
+      <div class="stat"><div class="num" id="statMembers">—</div><div class="lbl">夥伴人數</div></div>
+      <div class="stat"><div class="num" id="statMonth">—</div><div class="lbl">本月集會</div></div>
+      <div class="stat"><div class="num" id="statSubmitted">—</div><div class="lbl">已填寫</div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab active" data-tab="calendar"><span class="tab-icon">🗓️</span>行事曆</button>
+    <button class="tab" data-tab="flow"><span class="tab-icon">📋</span>集會流程</button>
+    <button class="tab" data-tab="notes"><span class="tab-icon">💡</span>注意事項</button>
+    <button class="tab" data-tab="attend"><span class="tab-icon">✍️</span>出席填寫</button>
+    <button class="tab" data-tab="admin"><span class="tab-icon">🔐</span>後台管理</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- Calendar -->
+  <section id="tab-calendar" class="active">
+    <div class="section-head">
+      <div>
+        <h2>團務行事曆</h2>
+        <p>本年度南五團每月集會時程</p>
+      </div>
+    </div>
+    <div class="cal-wrap">
+      <div class="calendar">
+        <div class="cal-head">
+          <h3 id="calTitle">2026 年 4 月</h3>
+          <div class="cal-nav">
+            <button id="calPrev" aria-label="上個月">‹</button>
+            <button id="calNext" aria-label="下個月">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="upcoming">
+        <h3>📌 即將到來</h3>
+        <div id="upcomingList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flow -->
+  <section id="tab-flow">
+    <div class="section-head">
+      <div>
+        <h2>集會流程</h2>
+        <p>選擇月份檢視當月活動安排與流程說明</p>
+      </div>
+    </div>
+    <div class="flow-month-tabs" id="flowMonthTabs"></div>
+    <div class="flow-content" id="flowContent">
+      <div class="empty-hint">目前尚無流程資料，請至「後台管理」新增。</div>
+    </div>
+  </section>
+
+  <!-- Notes -->
+  <section id="tab-notes">
+    <div class="section-head">
+      <div>
+        <h2>注意事項</h2>
+        <p>夥伴參加集會前請先閱讀</p>
+      </div>
+    </div>
+    <div class="notes-grid">
+      <div class="note-card">
+        <div class="note-icon">⏰</div>
+        <h4>準時出席</h4>
+        <p>請於集會開始前 10 分鐘抵達，協助幹部進行場地準備工作。</p>
+      </div>
+      <div class="note-card">
+        <div class="note-icon">🎒</div>
+        <h4>準備裝備</h4>
+        <p>戶外活動請穿著長袖長褲、帽子、防滑鞋；攜帶水壺、雨具、防曬與簡單午餐。</p>
+      </div>
+      <div class="note-card">
+        <div class="note-icon">🌿</div>
+        <h4>無痕守則</h4>
+        <p>遵守 LNT 七大原則，自備水壺餐具，不留垃圾、不採摘動植物。</p>
+      </div>
+      <div class="note-card">
+        <div class="note-icon">📱</div>
+        <h4>請假流程</h4>
+        <p>無法出席請於本網站填寫「不出席」並通知小隊長，集會後可向夥伴詢問補課內容。</p>
+      </div>
+      <div class="note-card">
+        <div class="note-icon">🤝</div>
+        <h4>互助分工</h4>
+        <p>當月值星與機動小組請依分工提早抵達，準備教材、點心與簽到表。</p>
+      </div>
+      <div class="note-card">
+        <div class="note-icon">💚</div>
+        <h4>安全第一</h4>
+        <p>身體不適請勿勉強參加；活動中如有突發狀況立即通知幹部與救護組。</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:24px">
+      <h3 style="margin-top:0;color:var(--moss-deep)">📞 聯絡資訊</h3>
+      <p style="color:#445;margin:0">如有任何疑問或活動相關事項，請聯繫團長或副團長，或於 LINE 群組討論。</p>
+    </div>
+  </section>
+
+  <!-- Attendance -->
+  <section id="tab-attend">
+    <div class="section-head">
+      <div>
+        <h2>填寫本月出席</h2>
+        <p>選擇你的自然名與本月集會月份，按下送出即同步到 Google Sheet</p>
+      </div>
+    </div>
+    <div class="card">
+      <div id="configWarn" class="config-warn" style="display:none">
+        ⚠️ 尚未設定 Google Apps Script 端點。請至 <code>app.js</code>（或本檔案 &lt;script&gt; 區塊內）設定 <code>APPS_SCRIPT_URL</code>，部署完成前的填寫只會暫存於本機。
+      </div>
+      <form id="attendForm" autocomplete="off">
+        <div class="att-grid">
+          <div class="field name-search">
+            <label for="memberSelect">自然名</label>
+            <input list="memberList" id="memberSelect" placeholder="輸入或選擇你的自然名…" required />
+            <datalist id="memberList"></datalist>
+          </div>
+          <div class="field">
+            <label for="monthSelect">集會月份</label>
+            <select id="monthSelect" required></select>
+          </div>
+        </div>
+        <label style="display:block;font-size:13px;color:#556;font-weight:500;margin-bottom:8px;letter-spacing:.3px">出席狀況</label>
+        <div class="status-toggle">
+          <button type="button" class="status-btn attend" data-val="出席">
+            <span class="emo">✅</span><span>我會參加</span>
+          </button>
+          <button type="button" class="status-btn absent" data-val="不出席">
+            <span class="emo">🌙</span><span>無法出席</span>
+          </button>
+        </div>
+        <div class="field" style="margin-top:18px">
+          <label for="noteInput">備註（選填）</label>
+          <input id="noteInput" placeholder="例如：晚到 30 分鐘、請假事由…" />
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn">送出出席資料</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin -->
+  <section id="tab-admin">
+    <div class="section-head">
+      <div>
+        <h2>後台管理</h2>
+        <p>新增 / 編輯每月集會流程、上傳活動 PDF</p>
+      </div>
+    </div>
+    <div class="card">
+      <div id="adminLock" class="admin-lock">
+        <div class="lock-icon">🔒</div>
+        <h3 style="margin:0;color:var(--moss-deep)">後台管理區</h3>
+        <p style="color:#667;margin:8px 0 0">請輸入管理密碼進入</p>
+        <input type="password" id="adminPwd" placeholder="管理密碼…" />
+        <button class="submit-btn" style="max-width:200px;margin:0 auto" id="adminUnlockBtn">解鎖</button>
+        <p style="color:#aab;font-size:12px;margin-top:14px">預設密碼：<code style="background:#f0ede0;padding:2px 6px;border-radius:4px">nanwu2025</code>（可在 script 區塊修改 ADMIN_PWD）</p>
+      </div>
+      <div id="adminPanel" class="admin-panel">
+        <div style="background:linear-gradient(135deg,#e8f0e2,#f4f1de);border-radius:14px;padding:18px;margin-bottom:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div style="font-size:32px">📊</div>
+          <div style="flex:1;min-width:200px">
+            <div style="font-weight:700;color:var(--moss-deep);font-size:15px">團務 Google Sheet</div>
+            <div style="font-size:13px;color:#667;margin-top:2px">出席表 / 出席紀錄 / 活動流程 全部資料即時同步在這裡</div>
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/1Tm_Nf7EdBgYQzXq_BDGteE4LqHo6Hs223zpRXvJ82V8/edit" target="_blank" rel="noopener" style="padding:10px 18px;background:var(--moss);color:#fff;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap">開啟 Sheet ↗</a>
+        </div>
+        <h3 style="margin-top:0;color:var(--moss-deep)">📝 新增 / 更新月份流程</h3>
+        <form id="scheduleForm" class="admin-form">
+          <div class="att-grid">
+            <div class="field">
+              <label for="schMonth">月份</label>
+              <select id="schMonth" required></select>
+            </div>
+            <div class="field">
+              <label for="schDate">集會日期</label>
+              <input type="date" id="schDate" required />
+            </div>
+            <div class="field">
+              <label for="schLocation">集會地點</label>
+              <input id="schLocation" placeholder="例如：虎頭山公園" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:14px">
+            <label for="schTitle">活動主題</label>
+            <input id="schTitle" placeholder="例如：4 月 越野越愛林集會" required />
+          </div>
+          <div class="field" style="margin-bottom:14px">
+            <label for="schBody">流程內容（每行一個項目，會顯示為時間表）</label>
+            <textarea id="schBody" placeholder="08:30 集合報到&#10;09:00 開場與分享&#10;10:00 小隊活動&#10;..."></textarea>
+          </div>
+          <div class="field" style="margin-bottom:14px">
+            <label for="schPdf">活動 PDF 連結（可選，建議放 Google Drive 共用連結）</label>
+            <input id="schPdf" placeholder="https://drive.google.com/..." />
+          </div>
+          <button type="submit" class="submit-btn">儲存月份流程</button>
+        </form>
+        <h3 style="margin-top:32px;color:var(--moss-deep)">📚 已建立的月份</h3>
+        <div class="schedule-list" id="schList"></div>
+        <div style="margin-top:32px;padding-top:24px;border-top:1px dashed rgba(0,0,0,.1)">
+          <button id="logoutBtn" style="padding:8px 16px;border-radius:8px;border:1px solid #aaa;background:#fff;color:#556">登出後台</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Made with <span class="heart">♥</span> for 荒野南五團 · 與大自然一起學習成長
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========= 設定區 ========= */
+// 部署 Apps Script Web App 後，把 /exec 結尾的網址貼在這裡
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziOj_VA-d9iCfOefVwlK2x2sjZUs6jhoVCrth_xBeh2t-mfvEY-appNKBJOVR7KMv_/exec";
+const ADMIN_PWD = "nanwu2025";
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/1Tm_Nf7EdBgYQzXq_BDGteE4LqHo6Hs223zpRXvJ82V8/edit";
+
+/* ========= 名單（從 出席.xlsx 同步） ========= */
+const MEMBERS = [
+  "黑熊/土豆仁","河馬/銀杏","水熊/玉露","海洋/羊蹄甲","招潮蟹/海茄苳",
+  "藍鯨/向日葵","人蔘/東風","獅子座/青鳥","狐狸/倒地鈴","西洋山葵/檸檬",
+  "石頭/毛西番蓮","金雕/馴鹿","長臂猿/孔雀魚","鋰(Li)/鎂(Mg)","冰塊/白水木",
+  "錦鯉/曼波魚","白頭翁/牡羊座","鯨魚/山竹","二氧化碳/小柚子","灰熊/相思樹",
+  "石虎/藍花藤","鳳凰/米蟲","四方竹/菩提樹","櫻花鹿","金剛鸚鵡/雪鴞",
+  "長頸鹿/金龜樹","冰雹/玉堂春","黑曜石/藍鵲","貓頭鷹/彩虹魚","幸運草/藍天",
+  "虎天牛/風鈴草","阿勃勒/楓樹","北極熊/企鵝","酢漿草/菖蒲","隼/苦楝",
+  "咸豐草/菱角","ICE/栗子","泥巴/蘆葦","鯨頭鸛/草履蟲","藍眼淚/響鈴豆",
+  "橘子皮/橘子樹","咬人貓/嬰兒淚","變色龍/龜背芋","水雞/菠菜","泥鰍/蘆薈",
+  "臭氧/香氣","冬至/瓢蟲","星螺/淡菜","海獅/海狗","山/秋",
+  "蒼鷹/雲雀","Apple","松果/台灣冷杉","太陽/銀河","極光/藍洞",
+  "老虎/龍葵","量子/葉子","蟑螂/石榴","Camel 駱駝/玄鳳","麥香/玉如意",
+  "小麥穗/尤加利","袋鼠/小羽苔","米蝦/珊瑚大戟","海峽/野薑花","風神翼龍/小葉欖仁",
+  "燈籠果/桔梗","折衷鸚鵡/海鸚puffin","上弦月/稻穗","橘小豬/水熊蟲","山毛櫸/獵豹",
+  "芒草/海膽","松鼠/松樹","獅子王/三色堇","銀合歡/Hyena","角鯨/海鷗",
+  "山櫻花","土星/水星","管鬚蟹/藍腹鷴","香草莢/袋鼠","螢火蟲/森林",
+  "蒲公英/薰衣草","梧桐/萌牛","薰衣草","氂牛/酒紅朱雀","落羽松",
+  "無尾熊/大草","拉布拉多/山羊","北極狐/玉山","螃蟹/水豚","荔枝/腕龍",
+  "水竹/水牛","波波草/魟魚"
+];
+const MONTHS = ["7月","8月","9月","10月","11月","12月","1月","2月","3月","4月","5月","6月"];
+
+/* ========= 工具 ========= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const STORE_KEY = "nanwu5_schedules_v1";
+const SUB_KEY = "nanwu5_submissions_v1";
+
+function showToast(msg, isError){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.toggle("error", !!isError);
+  t.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>t.classList.remove("show"), 3200);
+}
+
+/* ========= Tabs ========= */
+$$(".tab").forEach(b=>{
+  b.addEventListener("click",()=>{
+    $$(".tab").forEach(x=>x.classList.remove("active"));
+    $$("section").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    $("#tab-"+b.dataset.tab).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* ========= 名單與月份初始化 ========= */
+const dl = $("#memberList");
+MEMBERS.forEach(m=>{
+  const o = document.createElement("option");
+  o.value = m;
+  dl.appendChild(o);
+});
+const monthSel = $("#monthSelect");
+const schMonthSel = $("#schMonth");
+const today = new Date();
+const curIdx = (() => {
+  const m = today.getMonth()+1;
+  const map = {7:0,8:1,9:2,10:3,11:4,12:5,1:6,2:7,3:8,4:9,5:10,6:11};
+  return map[m] ?? 0;
+})();
+MONTHS.forEach((m,i)=>{
+  monthSel.appendChild(new Option(m, m, i===curIdx, i===curIdx));
+  schMonthSel.appendChild(new Option(m, m));
+});
+
+$("#statMembers").textContent = MEMBERS.length;
+$("#statMonth").textContent = MONTHS[curIdx];
+
+/* ========= 出席切換 ========= */
+let attendStatus = "";
+$$(".status-btn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    $$(".status-btn").forEach(x=>x.classList.remove("selected"));
+    b.classList.add("selected");
+    attendStatus = b.dataset.val;
+  });
+});
+
+/* ========= 表單送出 ========= */
+if(!APPS_SCRIPT_URL) $("#configWarn").style.display = "block";
+
+async function postToSheet(payload){
+  if(!APPS_SCRIPT_URL) throw new Error("尚未設定 APPS_SCRIPT_URL");
+  // Apps Script 端點偏好 text/plain 以避免 CORS preflight
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(payload),
+  });
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  return res.json();
+}
+
+$("#attendForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const name = $("#memberSelect").value.trim();
+  const month = $("#monthSelect").value;
+  const note = $("#noteInput").value.trim();
+  if(!attendStatus){ showToast("請選擇出席或不出席",true); return; }
+  if(!MEMBERS.includes(name)){ showToast("名單中找不到此自然名，請再確認",true); return; }
+  const btn = $("#submitBtn");
+  btn.disabled = true; btn.textContent = "送出中…";
+  const payload = { type:"attendance", name, month, status:attendStatus, note, ts:new Date().toISOString() };
+  try{
+    if(APPS_SCRIPT_URL){
+      await postToSheet(payload);
+      showToast("✅ 已同步到 Google Sheet，感謝你的回覆！");
+    } else {
+      const subs = JSON.parse(localStorage.getItem(SUB_KEY)||"[]");
+      subs.push(payload);
+      localStorage.setItem(SUB_KEY, JSON.stringify(subs));
+      showToast("已暫存於本機（尚未連線後端）");
+    }
+    e.target.reset();
+    $$(".status-btn").forEach(x=>x.classList.remove("selected"));
+    attendStatus = "";
+    $("#monthSelect").value = MONTHS[curIdx];
+    updateSubmittedCount();
+  }catch(err){
+    console.error(err);
+    showToast("送出失敗：" + err.message, true);
+  }finally{
+    btn.disabled = false; btn.textContent = "送出出席資料";
+  }
+});
+
+async function updateSubmittedCount(){
+  const m = MONTHS[curIdx];
+  if(APPS_SCRIPT_URL){
+    try{
+      const res = await fetch(APPS_SCRIPT_URL+"?action=attendance");
+      const data = await res.json();
+      if(data && data.ok && Array.isArray(data.attendance) && data.attendance.length){
+        const header = data.attendance[0];
+        const colIdx = header.findIndex(h=>String(h).trim()===m);
+        if(colIdx>0){
+          let n = 0;
+          for(let r=1;r<data.attendance.length;r++){
+            const v = data.attendance[r][colIdx];
+            if(v!=null && String(v).trim()!=="") n++;
+          }
+          $("#statSubmitted").textContent = n;
+          return;
+        }
+      }
+    }catch(e){ console.warn("count failed", e); }
+  }
+  const subs = JSON.parse(localStorage.getItem(SUB_KEY)||"[]");
+  $("#statSubmitted").textContent = subs.filter(s=>s.month===m).length;
+}
+updateSubmittedCount();
+
+/* ========= 流程資料（後台寫入 + 從後端拉取） ========= */
+function loadSchedules(){
+  return JSON.parse(localStorage.getItem(STORE_KEY)||"{}");
+}
+function saveSchedules(d){
+  localStorage.setItem(STORE_KEY, JSON.stringify(d));
+}
+
+async function fetchSchedulesFromBackend(){
+  if(!APPS_SCRIPT_URL) return null;
+  try{
+    const res = await fetch(APPS_SCRIPT_URL+"?action=schedules");
+    if(!res.ok) return null;
+    const data = await res.json();
+    if(data && data.ok && data.schedules){
+      saveSchedules(data.schedules);
+      return data.schedules;
+    }
+  }catch(e){ console.warn("fetch schedules failed", e); }
+  return null;
+}
+
+function renderFlowTabs(){
+  const data = loadSchedules();
+  const tabs = $("#flowMonthTabs");
+  tabs.innerHTML = "";
+  const have = MONTHS.filter(m=>data[m]);
+  if(!have.length){
+    $("#flowContent").innerHTML = '<div class="empty-hint">目前尚無流程資料，請至「後台管理」新增。</div>';
+    return;
+  }
+  have.forEach((m,i)=>{
+    const b = document.createElement("button");
+    b.textContent = m;
+    if(i===0) b.classList.add("active");
+    b.addEventListener("click",()=>{
+      tabs.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      renderFlowMonth(m);
+    });
+    tabs.appendChild(b);
+  });
+  renderFlowMonth(have[0]);
+}
+function renderFlowMonth(m){
+  const data = loadSchedules();
+  const s = data[m];
+  if(!s){ $("#flowContent").innerHTML = '<div class="empty-hint">這個月還沒有資料。</div>'; return; }
+  const lines = (s.body||"").split(/\n/).filter(x=>x.trim());
+  const bodyHtml = lines.length
+    ? '<ol style="padding-left:20px;margin:0">'+lines.map(l=>`<li style="margin-bottom:8px">${escapeHtml(l)}</li>`).join("")+'</ol>'
+    : '<div class="empty-hint">尚未填寫流程內容</div>';
+  $("#flowContent").innerHTML = `
+    <div class="flow-title">${escapeHtml(s.title||m+" 集會")}</div>
+    <div class="flow-meta">
+      ${s.date?`<span>📅 ${escapeHtml(s.date)}</span>`:""}
+      ${s.location?`<span>📍 ${escapeHtml(s.location)}</span>`:""}
+      <span>🌿 ${escapeHtml(m)}</span>
+    </div>
+    <div class="flow-body">${bodyHtml}</div>
+    ${s.pdf?`<div class="flow-pdf"><span class="pdf-icon">📄</span><a href="${escapeHtml(s.pdf)}" target="_blank" rel="noopener">下載 / 檢視 活動 PDF</a></div>`:""}
+  `;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ========= 行事曆 ========= */
+let calY = today.getFullYear(), calM = today.getMonth();
+function renderCalendar(){
+  const data = loadSchedules();
+  $("#calTitle").textContent = `${calY} 年 ${calM+1} 月`;
+  const grid = $("#calGrid");
+  grid.innerHTML = "";
+  ["日","一","二","三","四","五","六"].forEach(d=>{
+    const e = document.createElement("div"); e.className="dow"; e.textContent=d; grid.appendChild(e);
+  });
+  const first = new Date(calY,calM,1).getDay();
+  const days = new Date(calY,calM+1,0).getDate();
+  const prevDays = new Date(calY,calM,0).getDate();
+  for(let i=first-1;i>=0;i--){
+    const d=document.createElement("div"); d.className="day muted"; d.textContent=prevDays-i; grid.appendChild(d);
+  }
+  for(let i=1;i<=days;i++){
+    const d=document.createElement("div"); d.className="day"; d.textContent=i;
+    if(calY===today.getFullYear()&&calM===today.getMonth()&&i===today.getDate()) d.classList.add("today");
+    const dateStr = `${calY}-${String(calM+1).padStart(2,"0")}-${String(i).padStart(2,"0")}`;
+    const evMonth = Object.entries(data).find(([k,v])=>v.date===dateStr);
+    if(evMonth){
+      d.classList.add("event");
+      d.title = evMonth[1].title || evMonth[0];
+      d.addEventListener("click",()=>{
+        $$(".tab").forEach(x=>x.classList.remove("active"));
+        $$("section").forEach(x=>x.classList.remove("active"));
+        $('[data-tab="flow"]').classList.add("active");
+        $("#tab-flow").classList.add("active");
+        const tabBtn = [...$("#flowMonthTabs").children].find(b=>b.textContent===evMonth[0]);
+        if(tabBtn) tabBtn.click();
+      });
+    }
+    grid.appendChild(d);
+  }
+  const total = first+days;
+  const tail = (7 - total%7)%7;
+  for(let i=1;i<=tail;i++){
+    const d=document.createElement("div"); d.className="day muted"; d.textContent=i; grid.appendChild(d);
+  }
+  renderUpcoming();
+}
+function renderUpcoming(){
+  const data = loadSchedules();
+  const list = $("#upcomingList");
+  const arr = Object.entries(data)
+    .filter(([k,v])=>v.date)
+    .map(([k,v])=>({m:k,...v,d:new Date(v.date)}))
+    .filter(x=>x.d>=new Date(today.getFullYear(),today.getMonth(),today.getDate()))
+    .sort((a,b)=>a.d-b.d).slice(0,5);
+  if(!arr.length){ list.innerHTML='<div class="empty-hint">目前尚無已排定的活動</div>'; return; }
+  list.innerHTML = arr.map(x=>`
+    <div class="event-item">
+      <div class="event-date">
+        <div class="m">${x.d.getMonth()+1}月</div>
+        <div class="d">${x.d.getDate()}</div>
+      </div>
+      <div class="event-info">
+        <div class="t">${escapeHtml(x.title||x.m+" 集會")}</div>
+        <div class="s">${x.location?"📍 "+escapeHtml(x.location)+" · ":""}${x.m}</div>
+      </div>
+    </div>
+  `).join("");
+}
+$("#calPrev").addEventListener("click",()=>{calM--;if(calM<0){calM=11;calY--}renderCalendar();});
+$("#calNext").addEventListener("click",()=>{calM++;if(calM>11){calM=0;calY++}renderCalendar();});
+
+/* ========= 後台 ========= */
+let unlocked = sessionStorage.getItem("nanwu5_admin")==="1";
+function refreshAdmin(){
+  $("#adminLock").style.display = unlocked ? "none" : "block";
+  $("#adminPanel").classList.toggle("unlocked", unlocked);
+  if(unlocked) renderSchedList();
+}
+$("#adminUnlockBtn").addEventListener("click",()=>{
+  if($("#adminPwd").value===ADMIN_PWD){ unlocked=true; sessionStorage.setItem("nanwu5_admin","1"); refreshAdmin(); showToast("已進入後台"); }
+  else showToast("密碼錯誤", true);
+});
+$("#adminPwd").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#adminUnlockBtn").click(); });
+$("#logoutBtn").addEventListener("click",()=>{ unlocked=false; sessionStorage.removeItem("nanwu5_admin"); refreshAdmin(); });
+
+$("#scheduleForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const m = $("#schMonth").value;
+  const item = {
+    title: $("#schTitle").value.trim(),
+    date: $("#schDate").value,
+    location: $("#schLocation").value.trim(),
+    body: $("#schBody").value,
+    pdf: $("#schPdf").value.trim(),
+    updated: new Date().toISOString(),
+  };
+  const data = loadSchedules();
+  data[m] = item;
+  saveSchedules(data);
+  if(APPS_SCRIPT_URL){
+    try{
+      await postToSheet({type:"schedule", month:m, ...item});
+      showToast("✅ 流程已儲存並同步雲端");
+    }catch(err){ showToast("已存於本機，雲端同步失敗："+err.message, true); }
+  } else {
+    showToast("已存於本機（未設定後端）");
+  }
+  e.target.reset();
+  renderSchedList();
+  renderFlowTabs();
+  renderCalendar();
+});
+
+function renderSchedList(){
+  const data = loadSchedules();
+  const wrap = $("#schList");
+  const keys = MONTHS.filter(m=>data[m]);
+  if(!keys.length){ wrap.innerHTML='<div class="empty-hint">尚未建立任何月份流程</div>'; return; }
+  wrap.innerHTML = keys.map(k=>`
+    <div class="sched-item">
+      <div class="si-info">
+        <div class="si-month">${k}　${data[k].date?'· '+escapeHtml(data[k].date):''}</div>
+        <div class="si-title">${escapeHtml(data[k].title||"")}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button data-edit="${k}" style="border-color:var(--moss);color:var(--moss)">編輯</button>
+        <button data-del="${k}">刪除</button>
+      </div>
+    </div>
+  `).join("");
+  wrap.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    if(!confirm("確定刪除 "+b.dataset.del+" 的流程？")) return;
+    const d = loadSchedules(); delete d[b.dataset.del]; saveSchedules(d);
+    if(APPS_SCRIPT_URL){ postToSheet({type:"deleteSchedule", month:b.dataset.del}).catch(()=>{}); }
+    renderSchedList(); renderFlowTabs(); renderCalendar();
+  }));
+  wrap.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.edit, s=loadSchedules()[k];
+    $("#schMonth").value=k; $("#schTitle").value=s.title||""; $("#schDate").value=s.date||"";
+    $("#schLocation").value=s.location||""; $("#schBody").value=s.body||""; $("#schPdf").value=s.pdf||"";
+    window.scrollTo({top:$("#scheduleForm").offsetTop-80,behavior:"smooth"});
+  }));
+}
+
+/* ========= 啟動 ========= */
+(async function init(){
+  refreshAdmin();
+  await fetchSchedulesFromBackend();
+  renderFlowTabs();
+  renderCalendar();
+})();
+</script>
+</body>
+</html>
